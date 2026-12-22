@@ -91,6 +91,20 @@ class TestMisc:
 
             assert "invalid choice: 'foo'" in err_.getvalue()
 
+    @pytest.mark.timeout(CLI_TEST_TIMEOUT)
+    @pytest.mark.parametrize("cmd", CLI_CMDS)
+    def test_cli_broken_pipe_exits_ok(self, cmd, res_cmp):
+        """Confirm quitting a pager early exits cleanly without traceback."""
+        runargs = shlex.split(cmd) + ["co", "plain", str(res_cmp), "-"]
+        with sp.Popen(runargs, stdout=sp.PIPE, stderr=sp.PIPE) as proc:  # noqa: S603
+            proc.stdout.readline()
+            proc.stdout.close()
+            rc = proc.wait(timeout=CLI_TEST_TIMEOUT)
+            err = proc.stderr.read().decode()
+
+        assert rc == 0
+        assert "BrokenPipeError" not in err
+
 
 class TestConvertGood:
     """Tests for expected-good convert functionality."""
