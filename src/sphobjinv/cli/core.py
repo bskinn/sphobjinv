@@ -29,6 +29,7 @@ Sphinx |objects.inv| files.
 
 """
 
+import os
 import sys
 
 from sphobjinv.cli.convert import do_convert
@@ -38,7 +39,25 @@ from sphobjinv.cli.suggest import do_suggest
 from sphobjinv.cli.ui import print_stderr
 
 
+def _exit_on_broken_pipe():
+    r"""Exit cleanly when stdout is closed early, such as by a pager."""
+    # Point stdout at devnull so the interpreter does not raise another
+    # BrokenPipeError while flushing stdout at shutdown.
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(devnull, sys.stdout.fileno())
+    os.close(devnull)
+    sys.exit(0)
+
+
 def main():
+    r"""Handle command line invocation, exiting cleanly on a closed stdout."""
+    try:
+        _main()
+    except BrokenPipeError:
+        _exit_on_broken_pipe()
+
+
+def _main():
     r"""Handle command line invocation.
 
     Parses command line arguments,
@@ -99,11 +118,25 @@ def main():
     # Cosmetic final blank line
     print_stderr(" ", params)
 
+    # Flush explicitly so a closed stdout is handled before interpreter shutdown
+    try:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        _exit_on_broken_pipe()
+
     # Clean exit
     sys.exit(0)
 
 
 def main_textconv():
+    """Entrypoint for textconv operation, exiting cleanly on a closed stdout."""
+    try:
+        _main_textconv()
+    except BrokenPipeError:
+        _exit_on_broken_pipe()
+
+
+def _main_textconv():
     """Entrypoint for textconv operation."""
     # If no args passed, stick in '-h'
     if len(sys.argv) == 1:
@@ -122,5 +155,10 @@ def main_textconv():
     params[PrsConst.OUTFILE] = "-"
 
     do_convert(inv, in_path, params)
+
+    try:
+        sys.stdout.flush()
+    except BrokenPipeError:
+        _exit_on_broken_pipe()
 
     sys.exit(0)

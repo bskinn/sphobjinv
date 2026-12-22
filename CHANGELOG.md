@@ -8,6 +8,14 @@ and this project follows an extension of
 fourth number represents an administrative maintenance release with no code
 changes.
 
+### [Unreleased]
+
+#### Fixed
+
+  * Exit cleanly when `stdout` is closed early, such as by quitting a pager ([#332]).
+    * `sphobjinv` and `sphobjinv-textconv` now catch `BrokenPipeError`, redirect
+      `stdout` to `devnull`, and exit `0` without a traceback.
+
 ### [2.4] - 2026-03-23
 
 #### Added
@@ -819,5 +827,6 @@ changes.
 [#325]: https://github.com/bskinn/sphobjinv/pull/325
 [#327]: https://github.com/bskinn/sphobjinv/pull/327
 [#331]: https://github.com/bskinn/sphobjinv/pull/331
+[#332]: https://github.com/bskinn/sphobjinv/issues/332
 [#333]: https://github.com/bskinn/sphobjinv/pull/333
 [#336]: https://github.com/bskinn/sphobjinv/pull/336

@@ -74,6 +74,19 @@ class TestMisc:
 
             assert re.search("usage.+sphobjinv", out_.getvalue(), re.I)
 
+    @pytest.mark.timeout(CLI_TEST_TIMEOUT)
+    def test_cli_broken_pipe_exits_ok(self, res_cmp):
+        """Confirm quitting a pager early exits cleanly without traceback."""
+        runargs = shlex.split(CLI_CMDS[0]) + [str(res_cmp)]
+        with sp.Popen(runargs, stdout=sp.PIPE, stderr=sp.PIPE) as proc:  # noqa: S603
+            proc.stdout.readline()
+            proc.stdout.close()
+            rc = proc.wait(timeout=CLI_TEST_TIMEOUT)
+            err = proc.stderr.read().decode()
+
+        assert rc == 0
+        assert "BrokenPipeError" not in err
+
 
 class TestGood:
     """Tests for expected-good textconv entrypoint functionality."""
